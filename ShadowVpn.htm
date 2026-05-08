@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShadowVPN — Свобода в сети</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@300;400;500;700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --black:   #080810;
+  --surface: #0f0f1a;
+  --card:    #13131f;
+  --pink:    #e879a0;
+  --pink-d:  #c45c80;
+  --violet:  #a78bda;
+  --mint:    #6fd4be;
+  --text:    #e8e6f0;
+  --muted:   rgba(232,230,240,.45);
+  --border:  rgba(232,230,240,.08);
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Syne', sans-serif; background: var(--black); color: var(--text); overflow-x: hidden; cursor: none; }
+#cursor { width:10px;height:10px;background:var(--pink);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:screen; }
+#cursor.big { width:36px;height:36px;background:var(--violet); }
+
+/* NAV */
+nav { position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.4rem 5rem;background:rgba(8,8,16,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border); }
+.logo { font-size:1.1rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:.6rem; }
+.logo-dot { width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:pulse 2s infinite;flex-shrink:0; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 6px var(--pink)}50%{box-shadow:0 0 18px var(--pink),0 0 32px rgba(232,121,160,.3)} }
+.nav-links { display:flex;gap:2rem;list-style:none;align-items:center; }
+.nav-links a { font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s; }
+.nav-links a:hover { color:var(--text); }
+.nav-tg { background:var(--pink)!important;color:var(--black)!important;padding:.48rem 1.2rem;border-radius:40px;font-weight:600!important;letter-spacing:.1em!important; }
+
+/* HERO */
+.hero { min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 5rem;padding-top:6rem;position:relative;overflow:hidden; }
+.grid-bg { position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 70% 90% at 40% 50%,black 30%,transparent 100%); }
+.blob { position:absolute;border-radius:50%;filter:blur(110px);pointer-events:none; }
+.b1{width:480px;height:480px;background:rgba(232,121,160,.13);top:-80px;right:-60px}
+.b2{width:380px;height:380px;background:rgba(167,139,218,.1);bottom:60px;right:220px}
+.b3{width:280px;height:280px;background:rgba(111,212,190,.08);bottom:-40px;left:80px}
+
+.hero-tag { font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin-bottom:1.8rem;display:flex;align-items:center;gap:.6rem;animation:fadeUp .6s ease .1s both; }
+.hero-tag::before{content:'//';opacity:.45}
+h1 { font-size:clamp(3rem,6.5vw,6.5rem);font-weight:700;line-height:.95;letter-spacing:-.025em;margin-bottom:2rem;animation:fadeUp .6s ease .2s both; }
+.outline { -webkit-text-stroke:1px rgba(232,230,240,.28);color:transparent; }
+.pink { color:var(--pink); }
+.hero-sub { font-size:1rem;line-height:1.8;color:var(--muted);max-width:480px;margin-bottom:1.6rem;font-weight:300;animation:fadeUp .6s ease .3s both; }
+.proto-pills { display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2.8rem;animation:fadeUp .6s ease .38s both; }
+.pill { font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.1em;padding:.3rem .8rem;border-radius:40px;border:1px solid; }
+.pill-v{border-color:rgba(167,139,218,.4);color:var(--violet)}
+.pill-m{border-color:rgba(111,212,190,.4);color:var(--mint)}
+.pill-p{border-color:rgba(232,121,160,.4);color:var(--pink)}
+.cta-row { display:flex;gap:1rem;flex-wrap:wrap;animation:fadeUp .6s ease .46s both; }
+.btn { font-family:'Syne',sans-serif;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;padding:.88rem 2rem;border-radius:4px;cursor:none;text-decoration:none;font-weight:500;transition:.22s;display:inline-flex;align-items:center;gap:.55rem; }
+.btn-main{background:var(--pink);color:var(--black);border:none;box-shadow:0 0 28px rgba(232,121,160,.28)}
+.btn-main:hover{background:var(--pink-d);transform:translateY(-2px);box-shadow:0 8px 30px rgba(232,121,160,.4)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--violet);color:var(--violet)}
+.hero-stats { display:flex;gap:3.5rem;margin-top:4.5rem;padding-top:2.8rem;border-top:1px solid var(--border);animation:fadeUp .6s ease .56s both;flex-wrap:wrap; }
+.stat-num { font-size:2rem;font-weight:700;line-height:1; }
+.stat-num span{color:var(--pink)}
+.stat-label { font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:.3rem; }
+
+/* Shield */
+.hero-visual { position:absolute;right:5rem;top:50%;transform:translateY(-50%);width:320px;height:320px;animation:fadeUp .7s ease .3s both; }
+.shield-wrap { width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative; }
+.shield-ring { position:absolute;border-radius:50%;border:1px solid;animation:spinr linear infinite; }
+.ring1{width:290px;height:290px;border-color:rgba(232,121,160,.15);animation-duration:22s}
+.ring2{width:230px;height:230px;border-color:rgba(167,139,218,.2);animation-duration:15s;animation-direction:reverse}
+.ring3{width:170px;height:170px;border-color:rgba(111,212,190,.15);animation-duration:10s}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.ring1::before,.ring2::before,.ring3::before{content:'';position:absolute;width:7px;height:7px;border-radius:50%;top:50%;left:0;transform:translate(-50%,-50%)}
+.ring1::before{background:var(--pink);box-shadow:0 0 9px var(--pink)}
+.ring2::before{background:var(--violet);box-shadow:0 0 9px var(--violet)}
+.ring3::before{background:var(--mint);box-shadow:0 0 9px var(--mint)}
+.shield-core{width:100px;height:100px;background:var(--card);border:1px solid rgba(232,121,160,.3);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;position:relative;z-index:2;box-shadow:0 0 36px rgba(232,121,160,.14),inset 0 0 18px rgba(232,121,160,.05)}
+.shield-icon{font-size:2.4rem;filter:drop-shadow(0 0 10px rgba(232,121,160,.6))}
+.shield-label{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.15em;color:var(--pink);text-transform:uppercase}
+
+/* SECTIONS */
+section.how,section.plans,section.features,section.tg-sec,section.faq,section.dns-sec { padding:7rem 5rem; }
+section.how,section.features,section.faq,section.dns-sec { background:var(--surface); }
+.section-label { font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin-bottom:.9rem; }
+h2 { font-size:clamp(1.9rem,3.8vw,3.2rem);font-weight:700;letter-spacing:-.02em;margin-bottom:3.5rem; }
+h2 em { font-style:normal;color:var(--pink); }
+
+/* HOW */
+.steps { display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border); }
+.step { background:var(--surface);padding:2.2rem 1.8rem;position:relative;transition:background .25s; }
+.step:hover{background:var(--card)}
+.step-top-line{position:absolute;top:0;left:0;right:0;height:2px;background:transparent;transition:background .25s}
+.step:hover .step-top-line{background:var(--pink)}
+.step-num{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.15em;color:var(--muted);margin-bottom:1.3rem}
+.step-ico{font-size:1.5rem;margin-bottom:1rem;display:block}
+.step h3{font-size:.95rem;font-weight:500;margin-bottom:.5rem}
+.step p{font-size:.83rem;line-height:1.7;color:var(--muted)}
+
+/* PLANS */
+.plans-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3.5rem}
+.plans-tabs{display:flex;gap:.5rem;margin-bottom:2.5rem}
+.tab{font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding:.5rem 1.2rem;border-radius:40px;border:1px solid var(--border);color:var(--muted);cursor:none;transition:.2s;background:transparent}
+.tab.active{border-color:var(--pink);color:var(--pink);background:rgba(232,121,160,.08)}
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.plan-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2.2rem 1.8rem;position:relative;overflow:hidden;transition:border-color .25s,transform .25s}
+.plan-card:hover{border-color:rgba(232,230,240,.18);transform:translateY(-4px)}
+.plan-card.featured{border-color:var(--pink);background:linear-gradient(160deg,rgba(232,121,160,.07),var(--card) 55%)}
+.plan-badge{position:absolute;top:1.3rem;right:1.3rem;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;background:var(--pink);color:var(--black);padding:.28rem .75rem;border-radius:40px;font-weight:600}
+.plan-type-tag{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mint);margin-bottom:.5rem}
+.plan-name{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.plan-price{font-size:2.8rem;font-weight:700;line-height:1;margin-bottom:.25rem}
+.plan-price sup{font-size:1.1rem;vertical-align:top;margin-top:.4rem}
+.plan-period{font-size:.76rem;color:var(--muted);margin-bottom:1.8rem}
+.plan-divider{height:1px;background:var(--border);margin-bottom:1.6rem}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:.7rem;margin-bottom:1.8rem}
+.plan-features li{font-size:.85rem;color:var(--muted);display:flex;align-items:flex-start;gap:.55rem;line-height:1.45}
+.plan-features li::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--violet);flex-shrink:0;margin-top:.45rem}
+.plan-features li.yes{color:var(--text)}
+.plan-features li.yes::before{background:var(--mint)}
+.plan-btn{display:block;text-align:center;text-decoration:none;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:.82rem;border-radius:6px;font-weight:500;transition:.2s}
+.pbo{border:1px solid var(--border);color:var(--text)}
+.pbo:hover{border-color:var(--violet);color:var(--violet)}
+.pbf{background:var(--pink);color:var(--black);box-shadow:0 4px 20px rgba(232,121,160,.22)}
+.pbf:hover{background:var(--pink-d);transform:translateY(-1px)}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:3.5rem}
+.feat{padding:1.8rem 1.6rem;border:1px solid var(--border);border-radius:8px;transition:.25s;position:relative;overflow:hidden}
+.feat:hover{border-color:rgba(232,230,240,.18);background:var(--card)}
+.fact-line{position:absolute;top:0;left:0;right:0;height:1px}
+.fl-p{background:var(--pink)}.fl-v{background:var(--violet)}.fl-m{background:var(--mint)}
+.feat-ico{font-size:1.3rem;margin-bottom:1rem;display:block}
+.feat h3{font-size:.95rem;font-weight:500;margin-bottom:.45rem}
+.feat p{font-size:.83rem;line-height:1.7;color:var(--muted)}
+
+/* DNS */
+.dns-sec { background:var(--surface); }
+.dns-grid { display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center; }
+.dns-card { background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2rem;display:flex;flex-direction:column;gap:1.2rem; }
+.dns-row { display:flex;flex-direction:column;gap:.4rem; }
+.dns-key { font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted); }
+.dns-val { font-family:'DM Mono',monospace;font-size:.82rem;color:var(--mint);word-break:break-all;background:rgba(111,212,190,.07);padding:.5rem .8rem;border-radius:6px;border:1px solid rgba(111,212,190,.15); }
+
+/* TG */
+.tg-sec { display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center; }
+.tg-left p{font-size:.93rem;line-height:1.8;color:var(--muted);max-width:400px;margin-bottom:2.2rem;margin-top:.5rem}
+.tg-channel-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.8rem;display:flex;flex-direction:column;gap:1.3rem}
+.tg-card-top{display:flex;align-items:center;gap:.9rem}
+.tg-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--violet));display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.tg-name{font-weight:600;font-size:.95rem}
+.tg-handle{font-size:.76rem;color:var(--muted);margin-top:.18rem}
+.tg-verified{color:var(--mint);font-size:.72rem;margin-left:auto}
+.tg-preview{background:var(--surface);border-radius:8px;padding:.9rem 1rem;font-size:.82rem;line-height:1.7;color:var(--muted);border-left:2px solid var(--pink)}
+.tg-meta{display:flex;gap:1.8rem}
+.tg-m-val{color:var(--text);font-weight:500;font-size:.78rem}
+.tg-m-key{color:var(--muted);font-size:.7rem}
+.tg-links-row{display:flex;flex-direction:column;gap:.6rem}
+.tg-link{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-decoration:none;font-size:.82rem;color:var(--text);transition:.2s}
+.tg-link:hover{border-color:var(--pink);color:var(--pink)}
+.tg-link-icon{font-size:1rem}
+
+/* FAQ */
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:3.5rem}
+.faq-item{background:var(--surface);padding:1.8rem 2.2rem;transition:background .2s}
+.faq-item:hover{background:var(--card)}
+.faq-q{font-size:.93rem;font-weight:500;margin-bottom:.55rem}
+.faq-a{font-size:.83rem;line-height:1.75;color:var(--muted)}
+
+/* FOOTER */
+footer{padding:3.5rem 5rem 2rem;border-top:1px solid var(--border)}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2.5rem}
+.footer-logo{font-size:1rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:.55rem;margin-bottom:.55rem}
+.footer-desc{font-size:.8rem;color:var(--muted);max-width:260px;line-height:1.7}
+.footer-links-wrap{display:flex;gap:4.5rem}
+.footer-col-title{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.footer-col a{display:block;font-size:.82rem;color:rgba(232,230,240,.45);text-decoration:none;margin-bottom:.55rem;transition:color .2s}
+.footer-col a:hover{color:var(--text)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:1.8rem;border-top:1px solid var(--border)}
+.footer-bottom p{font-size:.73rem;color:rgba(232,230,240,.28)}
+.footer-bottom a{color:var(--pink);text-decoration:none;font-size:.73rem}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:960px){
+  nav{padding:1.2rem 1.5rem}
+  .nav-links li:not(:last-child){display:none}
+  .hero{padding:6.5rem 1.5rem 4rem}
+  .hero-visual{display:none}
+  .hero-stats{gap:2rem}
+  section.how,section.plans,section.features,section.tg-sec,section.faq,section.dns-sec,footer{padding-left:1.5rem;padding-right:1.5rem}
+  .steps{grid-template-columns:1fr 1fr}
+  .plans-grid{grid-template-columns:1fr;max-width:360px}
+  .plans-head{flex-direction:column;align-items:flex-start;gap:1rem}
+  .feat-grid{grid-template-columns:1fr}
+  .tg-sec{grid-template-columns:1fr;gap:2.5rem}
+  .dns-grid{grid-template-columns:1fr}
+  .faq-grid{grid-template-columns:1fr}
+  .footer-top{flex-direction:column;gap:2.5rem}
+  .footer-links-wrap{flex-wrap:wrap;gap:2rem}
+  .footer-bottom{flex-direction:column;gap:.8rem;text-align:center}
+}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#"><span class="logo-dot"></span>ShadowVPN</a>
+  <ul class="nav-links">
+    <li><a href="#how">Как работает</a></li>
+    <li><a href="#plans">Тарифы</a></li>
+    <li><a href="#features">Защита</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="https://t.me/NetShadowVPN_bot" target="_blank" class="nav-tg">✈ Купить VPN</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="grid-bg"></div>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="hero-tag">VMESS · VLESS · Hysteria · Reality</div>
+  <h1><span class="outline">Shadow</span><br>в сети —<br><span class="pink">ваш выбор</span></h1>
+  <p class="hero-sub">Конфигурации и подписки обновляются каждый день. Два типа подписок: Wi-Fi и LTE. Всё управление — в Telegram.</p>
+
+  <div class="proto-pills">
+    <span class="pill pill-v">VMESS</span>
+    <span class="pill pill-v">VLESS</span>
+    <span class="pill pill-m">Hysteria</span>
+    <span class="pill pill-p">Reality</span>
+    <span class="pill pill-m">gRPC</span>
+    <span class="pill pill-v">xHTTP</span>
+    <span class="pill pill-p">Shadowsocks</span>
+  </div>
+
+  <div class="cta-row">
+    <a class="btn btn-main" href="https://t.me/NetShadowVPN_bot" target="_blank">✈ Купить подписку</a>
+    <a class="btn btn-ghost" href="https://t.me/ShadowVpn_net" target="_blank">Канал</a>
+  </div>
+
+  <div class="hero-stats">
+    <div><div class="stat-num">1.84<span>к</span></div><div class="stat-label">Подписчиков</div></div>
+    <div><div class="stat-num">99<span>%</span></div><div class="stat-label">Uptime SLA</div></div>
+    <div><div class="stat-num">0</div><div class="stat-label">Логов</div></div>
+    <div><div class="stat-num">24/7</div><div class="stat-label">Поддержка</div></div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="shield-wrap">
+      <div class="shield-ring ring1"></div>
+      <div class="shield-ring ring2"></div>
+      <div class="shield-ring ring3"></div>
+      <div class="shield-core">
+        <span class="shield-icon">🏴‍☠️</span>
+        <span class="shield-label">Shadow</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how" id="how">
+  <div class="section-label">// Как это работает</div>
+  <h2>Четыре шага до<br><em>полной свободы</em></h2>
+  <div class="steps">
+    <div class="step"><div class="step-top-line"></div><div class="step-num">01</div><span class="step-ico">✈</span><h3>Подпишитесь на канал</h3><p>Перейдите в <strong>@ShadowVpn_net</strong> и нажмите «Подписаться» — там ежедневные обновления.</p></div>
+    <div class="step"><div class="step-top-line"></div><div class="step-num">02</div><span class="step-ico">🤖</span><h3>Откройте бот</h3><p>Перейдите в <strong>@NetShadowVPN_bot</strong> и выберите нужный тариф и тип подписки (Wi-Fi или LTE).</p></div>
+    <div class="step"><div class="step-top-line"></div><div class="step-num">03</div><span class="step-ico">💳</span><h3>Оплатите</h3><p>Карта, СБП или крипта (USDT/BTC). Бот выдаёт конфиг мгновенно после оплаты.</p></div>
+    <div class="step"><div class="step-top-line"></div><div class="step-num">04</div><span class="step-ico">🔑</span><h3>Подключитесь</h3><p>Вставьте ссылку-подписку в Karing, V2RayNG, Shadowrocket, Incy или любой другой клиент.</p></div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section class="plans" id="plans">
+  <div class="plans-head">
+    <div>
+      <div class="section-label">// Тарифы</div>
+      <h2>Выберите<br><em>свой план</em></h2>
+    </div>
+    <a class="btn btn-ghost" href="https://t.me/NetShadowVPN_bot" target="_blank">Все тарифы в боте →</a>
+  </div>
+
+  <div class="plans-tabs">
+    <button class="tab active" onclick="showPlans('wifi',this)">📶 Wi-Fi</button>
+    <button class="tab" onclick="showPlans('lte',this)">📡 LTE</button>
+  </div>
+
+  <!-- Wi-Fi plans -->
+  <div class="plans-grid" id="plans-wifi">
+    <div class="plan-card">
+      <div class="plan-type-tag">Wi-Fi</div>
+      <div class="plan-name">Standard</div>
+      <div class="plan-price"><sup>₽</sup>—</div>
+      <div class="plan-period">цена в боте</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li class="yes">До 6 устройств (Wi-Fi)</li>
+        <li class="yes">Все Wi-Fi серверы</li>
+        <li class="yes">VLESS / VMESS / Reality</li>
+        <li class="yes">Ссылка-подписка</li>
+        <li>Без выделенного IP</li>
+      </ul>
+      <a href="https://t.me/NetShadowVPN_bot" target="_blank" class="plan-btn pbo">Перейти в бот</a>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-badge">Хит</div>
+      <div class="plan-type-tag">Wi-Fi</div>
+      <div class="plan-name">Premium</div>
+      <div class="plan-price"><sup>₽</sup>—</div>
+      <div class="plan-period">скидка −30% сейчас</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li class="yes">До 6 устройств Wi-Fi</li>
+        <li class="yes">До 6 устройств LTE</li>
+        <li class="yes">Все протоколы</li>
+        <li class="yes">Приоритетные серверы</li>
+        <li class="yes">Telegram-прокси</li>
+      </ul>
+      <a href="https://t.me/NetShadowVPN_bot" target="_blank" class="plan-btn pbf">Перейти в бот</a>
+    </div>
+    <div class="plan-card">
+      <div class="plan-type-tag">Команда</div>
+      <div class="plan-name">Team</div>
+      <div class="plan-price"><sup>$</sup>150</div>
+      <div class="plan-period">от / месяц · с 1 июня</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li class="yes">До 100 устройств</li>
+        <li class="yes">3 выделенных сервера</li>
+        <li class="yes">SLA 99%+</li>
+        <li class="yes">VIP поддержка</li>
+        <li class="yes">Нулевой оверселлинг</li>
+      </ul>
+      <a href="https://t.me/ShadowVpnSupport_bot" target="_blank" class="plan-btn pbo">Написать в поддержку</a>
+    </div>
+  </div>
+
+  <!-- LTE plans -->
+  <div class="plans-grid" id="plans-lte" style="display:none">
+    <div class="plan-card">
+      <div class="plan-type-tag">LTE</div>
+      <div class="plan-name">Standard LTE</div>
+      <div class="plan-price"><sup>₽</sup>—</div>
+      <div class="plan-period">цена в боте</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li class="yes">До 6 устройств (LTE)</li>
+        <li class="yes">🇵🇱 Польша, 🇪🇺 Европа, 🇫🇮 Финляндия</li>
+        <li class="yes">Все мобильные операторы</li>
+        <li class="yes">Ссылка-подписка</li>
+        <li>Без Wi-Fi серверов</li>
+      </ul>
+      <a href="https://t.me/NetShadowVPN_bot" target="_blank" class="plan-btn pbo">Перейти в бот</a>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-badge">Лучший</div>
+      <div class="plan-type-tag">LTE</div>
+      <div class="plan-name">Premium LTE</div>
+      <div class="plan-price"><sup>₽</sup>—</div>
+      <div class="plan-period">скидка −30% сейчас</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li class="yes">До 6 устройств LTE</li>
+        <li class="yes">До 6 устройств Wi-Fi</li>
+        <li class="yes">Все серверы и протоколы</li>
+        <li class="yes">Приоритетный канал</li>
+        <li class="yes">Telegram-прокси</li>
+      </ul>
+      <a href="https://t.me/NetShadowVPN_bot" target="_blank" class="plan-btn pbf">Перейти в бот</a>
+    </div>
+    <div class="plan-card">
+      <div class="plan-type-tag">Расширение</div>
+      <div class="plan-name">Доп. трафик</div>
+      <div class="plan-price"><sup>₽</sup>—</div>
+      <div class="plan-period">цена в боте</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li class="yes">Докупка трафика</li>
+        <li class="yes">Докупка слотов устройств</li>
+        <li class="yes">Без смены тарифа</li>
+        <li class="yes">Мгновенная активация</li>
+      </ul>
+      <a href="https://t.me/NetShadowVPN_bot" target="_blank" class="plan-btn pbo">Перейти в бот</a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">// Защита и технологии</div>
+  <h2>Почему выбирают<br><em>ShadowVPN</em></h2>
+  <div class="feat-grid">
+    <div class="feat"><div class="fact-line fl-p"></div><span class="feat-ico">🔄</span><h3>Обновления каждый день</h3><p>Конфигурации и серверы обновляются ежедневно. Подписка автоматически подтягивает изменения в клиент.</p></div>
+    <div class="feat"><div class="fact-line fl-v"></div><span class="feat-ico">📶</span><h3>Wi-Fi и LTE отдельно</h3><p>Две независимые подписки под разные сети. Отдельные лимиты устройств — до 6 на каждую.</p></div>
+    <div class="feat"><div class="fact-line fl-m"></div><span class="feat-ico">🌐</span><h3>Много протоколов</h3><p>VMESS, VLESS, Reality, Hysteria, gRPC, xHTTP, Shadowsocks — несколько протоколов в одной подписке.</p></div>
+    <div class="feat"><div class="fact-line fl-v"></div><span class="feat-ico">✈</span><h3>Telegram-прокси</h3><p>Встроенный Telegram-прокси прямо в боте. Для Premium подписчиков — без дополнительной оплаты.</p></div>
+    <div class="feat"><div class="fact-line fl-m"></div><span class="feat-ico">🛡️</span><h3>Без логов</h3><p>Не храним историю подключений и трафик. Строгая no-log политика. Ваша приватность — наш приоритет.</p></div>
+    <div class="feat"><div class="fact-line fl-p"></div><span class="feat-ico">🎫</span><h3>Промокоды и скидки</h3><p>Регулярные акции для подписчиков канала. Система промокодов прямо в боте — скидки до 30%.</p></div>
+  </div>
+</section>
+
+<!-- DNS -->
+<section class="dns-sec" id="dns">
+  <div class="dns-grid">
+    <div>
+      <div class="section-label">// Публичный DNS</div>
+      <h2>Бесплатный<br><em>DNS-сервер</em></h2>
+      <p style="font-size:.93rem;line-height:1.8;color:var(--muted);max-width:380px">Встроенный блокировщик рекламы, защита от вредоносных JavaScript и Malware на веб-страницах. Бесплатно для всех.</p>
+    </div>
+    <div class="dns-card">
+      <div class="dns-row">
+        <div class="dns-key">DoH (DNS over HTTPS)</div>
+        <div class="dns-val">https://dns.chocolatewaffle.net/dns-query</div>
+      </div>
+      <div class="dns-row">
+        <div class="dns-key">DoT (DNS over TLS)</div>
+        <div class="dns-val">tls://dns.chocolatewaffle.net</div>
+      </div>
+      <div class="dns-row">
+        <div class="dns-key">Для телефона</div>
+        <div class="dns-val">dns.chocolatewaffle.net</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TG CHANNEL -->
+<section class="tg-sec" id="channel">
+  <div class="tg-left">
+    <div class="section-label">// Наши каналы</div>
+    <h2>Всё — в<br><em>Telegram</em></h2>
+    <p>Канал с ежедневными обновлениями, бот для покупки, поддержка и отзывы — один экосистема в Telegram.</p>
+    <a class="btn btn-main" href="https://t.me/ShadowVpn_net" target="_blank">✈ Перейти в канал</a>
+  </div>
+  <div class="tg-right">
+    <div class="tg-channel-card">
+      <div class="tg-card-top">
+        <div class="tg-avatar">🏴‍☠️</div>
+        <div><div class="tg-name">ShadowVPN</div><div class="tg-handle">@ShadowVpn_net</div></div>
+        <div class="tg-verified">✓ 1.84к</div>
+      </div>
+      <div class="tg-preview">🔼 Обновлены серверы gRPC и xHTTP для повышения стабильности. Обновите подписку в клиенте.</div>
+      <div class="tg-meta">
+        <div class="tg-m"><div class="tg-m-val">~600</div><div class="tg-m-key">просмотров/пост</div></div>
+        <div class="tg-m"><div class="tg-m-val">ежедневно</div><div class="tg-m-key">обновления</div></div>
+      </div>
+      <div class="tg-links-row">
+        <a href="https://t.me/ShadowVpn_net" target="_blank" class="tg-link"><span class="tg-link-icon">📢</span> Канал @ShadowVpn_net</a>
+        <a href="https://t.me/NetShadowVPN_bot" target="_blank" class="tg-link"><span class="tg-link-icon">🤖</span> Бот @NetShadowVPN_bot</a>
+        <a href="https://t.me/ShadowVpnSupport_bot" target="_blank" class="tg-link"><span class="tg-link-icon">🛠️</span> Поддержка @ShadowVpnSupport_bot</a>
+        <a href="https://t.me/shadowvpn_reviews" target="_blank" class="tg-link"><span class="tg-link-icon">⭐</span> Отзывы @shadowvpn_reviews</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="section-label">// Вопросы</div>
+  <h2>Часто<br><em>спрашивают</em></h2>
+  <div class="faq-grid">
+    <div class="faq-item"><div class="faq-q">В чём разница Wi-Fi и LTE подписок?</div><div class="faq-a">Wi-Fi серверы оптимизированы для домашнего интернета. LTE серверы работают через мобильных операторов. У каждого отдельный лимит устройств.</div></div>
+    <div class="faq-item"><div class="faq-q">Какие клиенты поддерживаются?</div><div class="faq-a">Karing, V2RayNG, Shadowrocket, Incy, V2RayTun, Happ и другие. Получаете ссылку-подписку — вставляете в любой совместимый клиент.</div></div>
+    <div class="faq-item"><div class="faq-q">Как оплатить?</div><div class="faq-a">Банковская карта (СБП), крипта (USDT/BTC). Всё через бота @NetShadowVPN_bot. Конфиг выдаётся мгновенно.</div></div>
+    <div class="faq-item"><div class="faq-q">Сколько устройств можно подключить?</div><div class="faq-a">Standard — до 6 устройств на тип подписки. Premium — до 6 Wi-Fi + до 6 LTE устройств независимо. Team — до 100.</div></div>
+    <div class="faq-item"><div class="faq-q">Как получить скидку?</div><div class="faq-a">Следите за каналом @ShadowVpn_net — там публикуются промокоды. Сейчас действует скидка −30% на Premium тариф.</div></div>
+    <div class="faq-item"><div class="faq-q">Есть ли поддержка?</div><div class="faq-a">Да, @ShadowVpnSupport_bot — 24/7. Для Team-тарифа — прямая связь с инженером.</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo"><span class="logo-dot"></span>ShadowVPN</div>
+      <div class="footer-desc">VMESS / VLESS / Hysteria / Reality. Конфигурации обновляются каждый день. Всё в Telegram.</div>
+    </div>
+    <div class="footer-links-wrap">
+      <div class="footer-col">
+        <div class="footer-col-title">Навигация</div>
+        <a href="#how">Как работает</a>
+        <a href="#plans">Тарифы</a>
+        <a href="#features">Защита</a>
+        <a href="#dns">DNS</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Telegram</div>
+        <a href="https://t.me/ShadowVpn_net" target="_blank">Канал</a>
+        <a href="https://t.me/NetShadowVPN_bot" target="_blank">Купить VPN</a>
+        <a href="https://t.me/ShadowVpnSupport_bot" target="_blank">Поддержка</a>
+        <a href="https://t.me/shadowvpn_reviews" target="_blank">Отзывы</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 ShadowVPN. Все права защищены.</p>
+    <a href="https://t.me/ShadowVpn_net" target="_blank">🏴‍☠️ @ShadowVpn_net</a>
+  </div>
+</footer>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a,button,.step,.feat,.plan-card,.faq-item,.tg-link').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+});
+
+// Plans tabs
+function showPlans(type, btn) {
+  document.getElementById('plans-wifi').style.display = type === 'wifi' ? 'grid' : 'none';
+  document.getElementById('plans-lte').style.display = type === 'lte' ? 'grid' : 'none';
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.step,.feat,.plan-card,.faq-item,.tg-channel-card,.dns-card').forEach(el => {
+  el.style.opacity='0'; el.style.transform='translateY(18px)';
+  el.style.transition='opacity .5s ease,transform .5s ease';
+  obs.observe(el);
+});
+</script>
+</body>
+</html>
